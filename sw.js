@@ -1,8 +1,8 @@
 // Bump VERSION on each release that changes the HTML, icons or manifest.
-const VERSION = '1.4.21';
+const VERSION = '1.4.22';
 const PREFIX = 'flagoteka:' + self.registration.scope + ':';
 const CACHE = PREFIX + VERSION;
-const URLS = ['index.html', 'styles.css', 'app.js', 'pwa.js', 'countries.js', 'flags.js', 'sw.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'styagolab.svg', 'logo.svg', 'favicon.png', 'icon-download.svg', 'icon-light.svg', 'icon-dark.svg', 'manrope-regular.ttf', 'manrope-bold.ttf', 'Manrope-OFL.txt', 'CountryInfo-LICENSE.txt', 'Unicode-LICENSE.txt', 'Babel-LICENSE.txt', 'Pycountry-LICENSE.txt', 'Pycountry-COPYRIGHT.txt', 'ISO-CODES-NOTICE.txt', 'Apache-2.0.txt', 'THIRD-PARTY-NOTICES.md', 'CREDITS.md', 'README.md'].map(path => new URL(path, self.registration.scope).href);
+const URLS = ['index.html', 'styles.css', 'app.js', 'pwa.js', 'countries.js', 'flags.js', 'sw.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'styagolab.svg', 'logo.svg', 'favicon.png', 'icon-download.svg', 'icon-light.svg', 'icon-dark.svg', 'icon-close.svg', 'manrope-regular.ttf', 'manrope-bold.ttf', 'Manrope-OFL.txt', 'CountryInfo-LICENSE.txt', 'Unicode-LICENSE.txt', 'Babel-LICENSE.txt', 'Pycountry-LICENSE.txt', 'Pycountry-COPYRIGHT.txt', 'ISO-CODES-NOTICE.txt', 'Apache-2.0.txt', 'THIRD-PARTY-NOTICES.md', 'CREDITS.md', 'README.md'].map(path => new URL(path, self.registration.scope).href);
 const HOME = URLS[0];
 self.addEventListener('install', event => {
   event.waitUntil((async () => {

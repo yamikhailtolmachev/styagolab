@@ -1,4 +1,4 @@
-// Header controls retain full opacity and use one second of brand-color feedback.
+// Header controls retain full opacity and use 300ms of brand-color feedback.
 // Capture the click before primary actions so theme changes and navigation share the effect.
 (() => {
   const header = document.querySelector('header .wrap');
@@ -11,7 +11,7 @@
     timers.set(button, setTimeout(() => {
       button.classList.remove('is-pressed');
       timers.delete(button);
-    }, 1000));
+    }, 300));
   }, true);
 })();
 // Appearance is the only preference stored; no learning history is recorded.
