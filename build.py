@@ -5,13 +5,13 @@ from pathlib import Path
 import xml.etree.ElementTree as ET
 ROOT = Path(__file__).resolve().parent
 FLAG_URL = 'https://flagcdn.com/svg.zip'
-FILES = ('index.html', 'styles.css', 'app.js', 'pwa.js', 'countries.js', 'flags.js', 'sw.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'CountryInfo-LICENSE.txt', 'Unicode-LICENSE.txt', 'Babel-LICENSE.txt', 'Pycountry-LICENSE.txt', 'Pycountry-COPYRIGHT.txt', 'ISO-CODES-NOTICE.txt', 'Apache-2.0.txt', 'THIRD-PARTY-NOTICES.md', 'CREDITS.md', 'README.md')
+FILES = ('index.html', 'styles.css', 'app.js', 'pwa.js', 'countries.js', 'flags.js', 'sw.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'styagolab.svg', 'manrope-regular.ttf', 'manrope-bold.ttf', 'Manrope-OFL.txt', 'CountryInfo-LICENSE.txt', 'Unicode-LICENSE.txt', 'Babel-LICENSE.txt', 'Pycountry-LICENSE.txt', 'Pycountry-COPYRIGHT.txt', 'ISO-CODES-NOTICE.txt', 'Apache-2.0.txt', 'THIRD-PARTY-NOTICES.md', 'CREDITS.md', 'README.md')
 def read_js(name, variable):
     return json.JSONDecoder().raw_decode((ROOT/name).read_text(encoding='utf-8').split('const '+variable+' = ',1)[1])[0]
 def write_js(path, variable, data):
     path.write_text('const '+variable+' = '+json.dumps(data,ensure_ascii=False,separators=(',',':'))+';\n',encoding='utf-8')
 def download(url, max_bytes):
-    req=urllib.request.Request(url,headers={'User-Agent':'Styagolab educational build/1.4.18'})
+    req=urllib.request.Request(url,headers={'User-Agent':'Styagolab educational build/1.4.19'})
     with urllib.request.urlopen(req, timeout=90) as res:
         data=res.read(max_bytes+1)
     if len(data)>max_bytes: raise ValueError('File too large: '+url)

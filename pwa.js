@@ -8,7 +8,7 @@
     toggle.setAttribute('aria-pressed', String(dark));
     toggle.title = dark ? 'Включить светлую тему' : 'Включить тёмную тему';
     toggle.setAttribute('aria-label', toggle.title);
-    meta.content = dark ? '#123b29' : '#17633e';
+    meta.content = dark ? '#264A43' : '#68CA9D';
     if (save) { try { localStorage.setItem('styagolab-theme', dark ? 'dark' : 'light'); } catch (_) {} }
   }
   apply(root.dataset.theme === 'dark');

@@ -269,6 +269,14 @@ function updateSearchFade() {
     const overflow = textMeasure && textMeasure.measureText(content).width > available + 1;
     input.parentElement.classList.toggle('is-truncated', Boolean(overflow));
 }
+// Font loading can change the measured width without resizing the field.
+document.fonts?.ready.then(() => {
+    updateSearchFade();
+    for (const value of app.querySelectorAll('.select-value')) {
+        value.classList.toggle('is-truncated', value.scrollWidth > value.clientWidth + 1);
+    }
+    scheduleAppViewport();
+});
 window.addEventListener('resize', () => openedSelect?.close());
 // Use the actual visible viewport, including after reload, orientation change
 // and keyboard appearance. Keep the footer outside the scrollable region.

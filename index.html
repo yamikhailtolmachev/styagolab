@@ -3,14 +3,14 @@
  <head>
   <meta charset="utf-8"/>
   <meta content="width=device-width,initial-scale=1" name="viewport"/>
-  <meta content="#17633e" name="theme-color"/>
+  <meta content="#68CA9D" name="theme-color"/>
   <link href="./manifest.webmanifest" rel="manifest"/>
   <link href="./icon-192.png" rel="icon" type="image/png"/>
   <link href="./icon-192.png" rel="apple-touch-icon"/>
   <meta content="yes" name="apple-mobile-web-app-capable"/>
   <meta content="default" name="apple-mobile-web-app-status-bar-style"/>
   <meta content="Изучай 250 флагов мира: каталог, карточки и тесты без сохранения результатов." name="description"/>
-  <meta content="1.4.18" name="app-version"/>
+  <meta content="1.4.19" name="app-version"/>
   <title>
    Стяголаб — все флаги мира
   </title>
@@ -18,7 +18,7 @@
    // Apply the saved appearance before the first paint, without storing learning data.
    try { if (localStorage.getItem('styagolab-theme') === 'dark') {
      document.documentElement.dataset.theme = 'dark';
-     document.querySelector('meta[name="theme-color"]').content = '#123b29';
+     document.querySelector('meta[name="theme-color"]').content = '#264A43';
    } } catch (_) {}
   </script>
   <link href="./styles.css" rel="stylesheet"/>
@@ -27,8 +27,7 @@
   <header>
    <div class="wrap">
     <button aria-label="Стяголаб — на главную" class="brand brand-home" onclick="go('home')" type="button">
-     <span class="logo brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 27V5m0 1c7-5 12 5 20 0v15c-8 5-13-5-20 0"/></svg></span>
-     Стяголаб
+     <span class="brand-wordmark" aria-hidden="true"></span>
     </button>
     <div class="header-actions">
     <button class="header-theme" id="themeToggle" type="button" aria-label="Включить тёмную тему" title="Включить тёмную тему" aria-pressed="false">
