@@ -88,43 +88,118 @@ function nextLearn() { if (!learning || !learning.shown)
 function quizSetup() { app.innerHTML = `<div class="panel"><div class="close-row"><h2>Угадай флаг</h2>${closeButton("go('home')", "Закрыть раздел «Тест»")}</div><p class="note">Выбирай правильную страну из вариантов.</p><div class="filters">${filterFields()}<div class="field"><label for="length">Длина теста</label><select id="length"><option value="10">10 вопросов</option><option value="20">20 вопросов</option><option value="50">50 вопросов</option><option value="all">Весь набор</option></select></div></div><p id="setupcount" class="note"></p>${button('Начать тест', 'startQuiz()')}</div>`; bindSetup(); }
 const dupGroups = ['NO BV SJ', 'FR BL MF GP RE YT', 'AU HM', 'US UM', 'NL BQ'];
 function sameFlag(a, b) { return a.image === b.image || dupGroups.some(g => { let x = g.split(' '); return x.includes(a.id) && x.includes(b.id); }); }
-function startQuiz() { openedSelect?.close(); let base = chosen(); if (!base.length) {
-    document.getElementById('setupcount').textContent = 'Нет флагов в этом наборе. Измени фильтры.';
-    return;
-} let n = document.getElementById('length').value; let scope = document.getElementById('scope').value; let a = shuffle(base).slice(0, n === 'all' ? base.length : +n); quiz = { a, i: 0, score: 0, errors: [], selected: null, options: [], scope }; prepareQuestion(); }
-function prepareQuestion() { if (quiz.i >= quiz.a.length) {
-    quizFinish();
-    return;
-} let q = quiz.a[quiz.i]; let candidates = shuffle(DATA.filter(x => x.id !== q.id && !sameFlag(x, q) && x.region === q.region && (quiz.scope === 'all' || (quiz.scope === 'main' ? x.main : !x.main)))); let backup = shuffle(DATA.filter(x => x.id !== q.id && !sameFlag(x, q))); let choices = []; for (let x of [...candidates, ...backup]) {
-    if (!choices.some(y => y.id === x.id || sameFlag(x, y)))
-        choices.push(x);
-    if (choices.length === 3)
-        break;
-} quiz.options = shuffle([q, ...choices]); quiz.selected = null; quizQuestion(); }
-function quizQuestion() { let z = quiz, q = z.a[z.i], answered = z.selected !== null, correct = z.selected === q.id; app.innerHTML = `<div class="panel"><div class="row close-row progress-head"><div class="progress-meta"><span class="muted">Вопрос ${z.i + 1} из ${z.a.length}</span><span class="badge">${z.score} верно</span></div>${closeButton("go('quiz')", "Выйти из теста")}</div><div class="bar"><i style="width:${percent(z.i + (answered ? 1 : 0), z.a.length)}%"></i></div><div class="flagbig">${img(q, answered ? 'Флаг: ' + q.name : 'Угадай страну по флагу')}</div><h3 class="center questiontitle" style="margin-bottom:16px">Чей это флаг?</h3><div class="answers">${z.options.map((x, i) => `<button class="answer ${answered ? (x.id === q.id ? 'good' : x.id === z.selected ? 'bad' : '') : ''}" ${answered ? 'disabled' : ''} onclick="answer('${x.id}')"><span class="key">${i + 1}</span>${esc(x.name)}</button>`).join('')}</div><div class="feedback ${answered ? (correct ? 'goodtext' : 'badtext') : ''}" aria-live="polite">${answered ? (correct ? 'Верно!' : 'Правильный ответ: ' + esc(q.name)) : ''}</div>${answered ? `<div class="actions">${button(z.i + 1 === z.a.length ? 'Результат' : 'Следующий вопрос', 'nextQuestion()')}</div>` : ''}</div>`; }
-function answer(id) { if (page !== 'quiz' || !quiz || quiz.selected !== null || quiz.i >= quiz.a.length || !quiz.options.some(x => x.id === id))
-    return; let q = quiz.a[quiz.i]; quiz.selected = id; if (id === q.id) {
-    quiz.score++;
+// Each question owns its shuffled options and first answer for the duration of this run.
+// Reopening a question never regenerates options or awards another point.
+function makeQuiz(a, scope) {
+    return { a, i: 0, scope, history: a.map(() => ({ options: null, selected: null })) };
 }
-else {
-    quiz.errors.push({ q, chosen: byId[id] });
-} quizQuestion(); }
-function nextQuestion() { if (quiz.selected === null)
-    return; quiz.i++; prepareQuestion(); }
-function quizFinish() { let z = quiz; app.innerHTML = `<div class="panel center"><div class="close-row centered-close-row"><h2>Тест завершён!</h2>${closeButton("go('quiz')", "Закрыть результат теста")}</div><div class="resultnum">${percent(z.score, z.a.length)}%</div><p>Правильных ответов: <b>${z.score} из ${z.a.length}</b></p><div class="actions">${z.errors.length ? button('Повторить ошибки', 'retryQuiz()') : ''}${button('Новый тест', "go('quiz')", 'secondary')}</div>${z.errors.length ? `<div class="reviewlist" style="text-align:left"><h3>Разбор ошибок</h3>${z.errors.map(e => `<div class="reviewitem">${img(e.q, 'Флаг: ' + e.q.name)}<div><b>${esc(e.q.name)}</b><br><small>Твой ответ: ${esc(e.chosen.name)}</small></div></div>`).join('')}</div>` : '<p class="note">Все ответы правильные. Отличный результат!</p>'}</div>`; }
-function retryQuiz() { let a = shuffle(quiz.errors.map(e => e.q)); let scope = quiz.scope; quiz = { a, i: 0, score: 0, errors: [], selected: null, options: [], scope }; prepareQuestion(); }
-document.addEventListener('keydown', e => { if (dlg.open || page !== 'quiz' || !quiz || quiz.i >= quiz.a.length || !document.querySelector('.answers') || ['INPUT', 'SELECT', 'BUTTON'].includes(document.activeElement.tagName))
-    return; if (quiz.selected === null && /^[1-4]$/.test(e.key)) {
-    let x = quiz.options[+e.key - 1];
-    if (x) {
-        e.preventDefault();
-        answer(x.id);
+function quizStats(z = quiz) {
+    let completed = 0, score = 0;
+    const errors = [];
+    for (let i = 0; i < z.a.length; i++) {
+        const selected = z.history[i].selected;
+        if (selected === null) continue;
+        completed++;
+        const q = z.a[i];
+        if (selected === q.id) score++;
+        else errors.push({ q, chosen: byId[selected] });
     }
+    return { completed, score, errors };
 }
-else if (quiz.selected !== null && e.key === 'Enter') {
-    e.preventDefault();
-    nextQuestion();
-} });
+function startQuiz() {
+    openedSelect?.close();
+    const base = chosen();
+    if (!base.length) {
+        document.getElementById('setupcount').textContent = 'Нет флагов в этом наборе. Измени фильтры.';
+        return;
+    }
+    const n = document.getElementById('length').value;
+    const scope = document.getElementById('scope').value;
+    const a = shuffle(base).slice(0, n === 'all' ? base.length : +n);
+    quiz = makeQuiz(a, scope);
+    prepareQuestion();
+}
+function prepareQuestion() {
+    if (!quiz || quiz.i < 0) return;
+    if (quiz.i >= quiz.a.length) {
+        quizFinish();
+        return;
+    }
+    const q = quiz.a[quiz.i], state = quiz.history[quiz.i];
+    if (state.options === null) {
+        const candidates = shuffle(DATA.filter(x => x.id !== q.id && !sameFlag(x, q) && x.region === q.region && (quiz.scope === 'all' || (quiz.scope === 'main' ? x.main : !x.main))));
+        const backup = shuffle(DATA.filter(x => x.id !== q.id && !sameFlag(x, q)));
+        const choices = [];
+        for (const x of [...candidates, ...backup]) {
+            if (!choices.some(y => y.id === x.id || sameFlag(x, y))) choices.push(x);
+            if (choices.length === 3) break;
+        }
+        state.options = shuffle([q, ...choices]);
+    }
+    quizQuestion();
+}
+function quizQuestion() {
+    const z = quiz, q = z.a[z.i], state = z.history[z.i];
+    const answered = state.selected !== null;
+    const {completed, score} = quizStats(z);
+    const options = state.options.map((x, i) => {
+        const status = answered ? (x.id === q.id ? 'good' : x.id === state.selected ? 'bad' : '') : '';
+        // Preserve accessible right/wrong labels without a duplicate visible caption.
+        const annotation = status === 'good' ? ' — правильный вариант' : status === 'bad' ? ' — выбранный неверный вариант' : '';
+        return `<button class="answer ${status}" type="button" ${answered ? 'disabled' : ''} aria-label="${i + 1}. ${esc(x.name + annotation)}" onclick="answer('${x.id}')"><span class="key" aria-hidden="true">${i + 1}</span>${esc(x.name)}</button>`;
+    }).join('');
+    app.innerHTML = `<div class="panel quiz-panel">
+      <div class="quiz-progress-head close-row">
+        <span class="quiz-counter muted">Вопрос ${z.i + 1} из ${z.a.length}</span>
+        <span class="quiz-counter quiz-score" aria-live="polite">${score} верно</span>
+        ${closeButton("go('quiz')", "Выйти из теста")}
+      </div>
+      <div class="bar"><i style="width:${percent(completed, z.a.length)}%"></i></div>
+      <div class="flagbig">${img(q, answered ? 'Флаг: ' + q.name : 'Угадай страну по флагу')}</div>
+      <h3 class="center questiontitle" style="margin-bottom:16px">Чей это флаг?</h3>
+      <div class="answers">${options}</div>
+      <div class="quiz-navigation">
+        <button type="button" class="secondary" onclick="previousQuestion()" ${z.i === 0 ? 'disabled' : ''}>Предыдущий вопрос</button>
+        <button type="button" class="primary" onclick="nextQuestion()" ${answered ? '' : 'disabled'}>${z.i + 1 === z.a.length ? 'Результат' : 'Следующий вопрос'}</button>
+      </div>
+    </div>`;
+}
+function answer(id) {
+    if (page !== 'quiz' || !quiz || quiz.i < 0 || quiz.i >= quiz.a.length) return;
+    const state = quiz.history[quiz.i];
+    if (state.selected !== null || !state.options?.some(x => x.id === id)) return;
+    state.selected = id;
+    quizQuestion();
+}
+function previousQuestion() {
+    if (page !== 'quiz' || !quiz || quiz.i <= 0 || quiz.i >= quiz.a.length) return;
+    quiz.i--;
+    prepareQuestion();
+}
+function nextQuestion() {
+    if (page !== 'quiz' || !quiz || quiz.i < 0 || quiz.i >= quiz.a.length) return;
+    if (quiz.history[quiz.i].selected === null) return;
+    quiz.i++;
+    prepareQuestion();
+}
+function quizFinish() { let z = quiz; const {score, errors} = quizStats(z); app.innerHTML = `<div class="panel center"><div class="close-row centered-close-row"><h2>Тест завершён!</h2>${closeButton("go('quiz')", "Закрыть результат теста")}</div><div class="resultnum">${percent(score, z.a.length)}%</div><p>Правильных ответов: <b>${score} из ${z.a.length}</b></p><div class="actions">${errors.length ? button('Повторить ошибки', 'retryQuiz()') : ''}${button('Новый тест', "go('quiz')", 'secondary')}</div>${errors.length ? `<div class="reviewlist" style="text-align:left"><h3>Разбор ошибок</h3>${errors.map(e => `<div class="reviewitem">${img(e.q, 'Флаг: ' + e.q.name)}<div><b>${esc(e.q.name)}</b><br><small>Твой ответ: ${esc(e.chosen.name)}</small></div></div>`).join('')}</div>` : '<p class="note">Все ответы правильные. Отличный результат!</p>'}</div>`; }
+function retryQuiz() {
+    if (page !== 'quiz' || !quiz) return;
+    const a = shuffle(quizStats(quiz).errors.map(e => e.q));
+    if (!a.length) return;
+    quiz = makeQuiz(a, quiz.scope);
+    prepareQuestion();
+}
+document.addEventListener('keydown', e => {
+    if (dlg.open || page !== 'quiz' || !quiz || quiz.i >= quiz.a.length || !document.querySelector('.answers') || ['INPUT', 'SELECT', 'BUTTON'].includes(document.activeElement?.tagName)) return;
+    const state = quiz.history[quiz.i];
+    if (state.selected === null && /^[1-4]$/.test(e.key)) {
+        const x = state.options?.[+e.key - 1];
+        if (x) { e.preventDefault(); answer(x.id); }
+    } else if (state.selected !== null && e.key === 'Enter') {
+        e.preventDefault(); nextQuestion();
+    }
+});
 // The native select remains the source of truth for filtering and tests.
 // A themed, keyboard-accessible listbox provides the same UI on desktop and mobile.
 let openedSelect = null;
