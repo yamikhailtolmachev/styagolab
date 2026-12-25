@@ -1292,14 +1292,27 @@ header .brand .brand-mark { background: var(--header-surface); color: var(--head
 
 /* 1.4.19 — custom wordmark and the five-color identity. */
 header .brand-home {
-  flex: 0 1 264px; min-width: 0; height: var(--header-icon-size);
-  display: flex; align-items: center;
+  --brand-width: calc(var(--header-glyph-size) * 8);
+  --wordmark-display: block;
+  --symbol-display: none;
+  flex: 0 0 auto; width: var(--brand-width); min-width: 0; height: var(--header-icon-size);
+  display: grid; place-items: center;
 }
 .brand-wordmark {
-  display: block; width: 100%; aspect-ratio: 8 / 1;
+  display: var(--wordmark-display); width: calc(var(--header-glyph-size) * 8);
+  height: var(--header-glyph-size);
   background-color: currentColor;
   -webkit-mask: url("./styagolab.svg") center / contain no-repeat;
   mask: url("./styagolab.svg") center / contain no-repeat;
+  mask-mode: alpha;
+}
+.brand-symbol {
+  display: var(--symbol-display); width: var(--header-glyph-size);
+  height: var(--header-glyph-size);
+  background-color: currentColor;
+  -webkit-mask: url("./logo.svg") center / contain no-repeat;
+  mask: url("./logo.svg") center / contain no-repeat;
+  mask-mode: alpha;
 }
 
 .header-theme:focus-visible, .header-install:focus-visible, .brand-home:focus-visible { outline-color: var(--focus); }
@@ -1316,17 +1329,13 @@ header .brand-home {
 .primary:hover { background: var(--primary-hover); }
 :root[data-theme="dark"] .field select { color-scheme: dark; }
 @media (forced-colors: active) {
-  .brand-wordmark { background: ButtonText; forced-color-adjust: none; }
+  .brand-wordmark, .brand-symbol { background: ButtonText; forced-color-adjust: none; }
 }
 
 /* 1.4.20 — author-provided icons, bare buttons, text-only home navigation. */
 header .header-actions .header-theme,
 header .header-actions .header-install {
   display: grid; place-items: center;
-  background: transparent; color: var(--header-text);
-}
-header .header-actions .header-theme:hover,
-header .header-actions .header-install:hover {
   background: transparent; color: var(--header-text);
 }
 .header-glyph {
@@ -1341,8 +1350,6 @@ header .header-actions .header-install:hover {
 .theme-moon { --glyph: url("./icon-dark.svg"); }
 .theme-sun { --glyph: url("./icon-light.svg"); }
 .download-glyph { --glyph: url("./icon-download.svg"); }
-header .header-actions button:hover .header-glyph { opacity: .78; }
-header .header-actions button:active .header-glyph { opacity: .62; }
 .close, .close:hover, .close:active,
 .search-clear, .search-clear:hover, .search-clear:active {
   background: transparent;
@@ -1351,4 +1358,63 @@ header .header-actions button:active .header-glyph { opacity: .62; }
 .home-tile { justify-content: center; text-align: center; }
 @media (forced-colors: active) {
   .header-glyph { background: ButtonText; forced-color-adjust: none; }
+}
+
+/* 1.4.21 — equally tall wordmark and action glyphs with adaptive compact mode.
+   The row width is the actual available content width, not the screen width.
+   Mobile full width: 8 × 29 + 8 + 2 × 34 + 6 = 314px;
+   if the install button is hidden: 8 × 29 + 8 + 34 = 274px. */
+header .wrap { container-name: header-row; container-type: inline-size; }
+@container header-row (max-width: 313.99px) {
+  header .brand-home {
+    --brand-width: var(--header-icon-size);
+    --wordmark-display: none;
+    --symbol-display: block;
+  }
+}
+@container header-row (min-width: 274px) and (max-width: 313.99px) {
+  header:has(#installApp[hidden]) .brand-home {
+    --brand-width: calc(var(--header-glyph-size) * 8);
+    --wordmark-display: block;
+    --symbol-display: none;
+  }
+}
+/* Media fallback for browsers without container queries. */
+@supports not (container-type: inline-size) {
+  @media (max-width: 337.99px) {
+    header .brand-home {
+      --brand-width: var(--header-icon-size);
+      --wordmark-display: none;
+      --symbol-display: block;
+    }
+  }
+  @media (min-width: 298px) and (max-width: 337.99px) {
+    header:has(#installApp[hidden]) .brand-home {
+      --brand-width: calc(var(--header-glyph-size) * 8);
+      --wordmark-display: block;
+      --symbol-display: none;
+    }
+  }
+}
+/* Should even the compact row be too wide at extreme browser zoom,
+   the three hit boxes and their artwork shrink together. */
+@media (max-width: 150px) {
+  header {
+    --header-icon-size: min(34px, calc((100vw - 16px) / 3));
+    --header-glyph-size: max(1px, calc(var(--header-icon-size) - 5px));
+  }
+  header .wrap { width: calc(100% - 8px); gap: 4px; }
+  .header-actions { gap: 4px; }
+  header .brand-home {
+    --brand-width: var(--header-icon-size);
+    --wordmark-display: none;
+    --symbol-display: block;
+  }
+}
+/* A click is acknowledged by the exact brand ochre, without dimming or a fill. */
+header .wrap button.is-pressed,
+header .wrap button:active {
+  color: var(--ochre);
+  opacity: 1;
+  background: transparent;
 }

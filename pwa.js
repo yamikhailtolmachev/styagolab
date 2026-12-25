@@ -1,3 +1,19 @@
+// Header controls retain full opacity and use one second of brand-color feedback.
+// Capture the click before primary actions so theme changes and navigation share the effect.
+(() => {
+  const header = document.querySelector('header .wrap');
+  const timers = new WeakMap();
+  header.addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button || !header.contains(button) || button.disabled) return;
+    clearTimeout(timers.get(button));
+    button.classList.add('is-pressed');
+    timers.set(button, setTimeout(() => {
+      button.classList.remove('is-pressed');
+      timers.delete(button);
+    }, 1000));
+  }, true);
+})();
 // Appearance is the only preference stored; no learning history is recorded.
 (() => {
   const root = document.documentElement;
