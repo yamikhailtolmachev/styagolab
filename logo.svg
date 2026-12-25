@@ -1,0 +1,10 @@
+<svg width="192" height="192" viewBox="0 0 192 192" fill="none" xmlns="http://www.w3.org/2000/svg">
+<style> @media (prefers-color-scheme: dark) { path[stroke] { stroke: #68CA9D; } } </style>
+<mask id="mask0_15_68" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="0" y="0" width="192" height="192">
+<path d="M192 0H0V192H192V0Z" fill="white"/>
+</mask>
+<g mask="url(#mask0_15_68)">
+<path d="M21.3333 96.0043C21.2224 35.7943 39.3046 21.2792 96 21.3376C152.369 21.0491 170.656 35.3041 170.667 96.0043C170.581 153.093 154.921 170.112 96 170.671C36.9216 170.85 21.6576 153.431 21.3333 96.0043Z" stroke-width="20" stroke="#203B35"/>
+<path d="M21.3333 96.0002C42.6667 85.3333 61.1755 82.4736 96 96C131.168 111.07 149.333 106.667 170.667 96.0002" stroke-width="40" stroke="#203B35"/>
+</g>
+</svg>

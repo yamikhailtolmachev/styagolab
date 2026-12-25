@@ -24,9 +24,9 @@ function pool(scope, region) { return sorted.filter(x => (scope === 'all' || (sc
 function filterFields(scope = 'main', region = 'all') { return `<div class="field"><label for="scope">Набор флагов</label><select id="scope">${scopeOptions(scope)}</select></div><div class="field"><label for="region">Регион</label><select id="region">${regionOptions(region)}</select></div>`; }
 function home() {
     app.innerHTML = `<div class="home-menu" aria-label="Разделы Стяголаба">
-<button class="home-tile" data-page="catalog" onclick="openCatalog('all')"><span class="tile-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 27V5m0 1c7-5 12 5 20 0v15c-8 5-13-5-20 0"/></svg></span><span><h2>Флаги</h2><p>250 флагов</p></span></button>
-<button class="home-tile" data-page="learn" onclick="go('learn')"><span class="tile-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="5" y="8" width="18" height="18" rx="2"/><path d="M10 4h15a2 2 0 0 1 2 2v15M11 15h6m-6 5h6"/></svg></span><span><h2>Карточки</h2><p>Запоминай флаги</p></span></button>
-<button class="home-tile" data-page="quiz" onclick="go('quiz')"><span class="tile-icon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="20" height="24" rx="3"/><path d="m11 12 2 2 5-5m-7 13 2 2 5-5m3-6h1m-1 10h1"/></svg></span><span><h2>Тест</h2><p>Проверяй знания</p></span></button>
+<button class="home-tile" data-page="catalog" onclick="openCatalog('all')"><span class="home-label">Флаги</span></button>
+<button class="home-tile" data-page="learn" onclick="go('learn')"><span class="home-label">Карточки</span></button>
+<button class="home-tile" data-page="quiz" onclick="go('quiz')"><span class="home-label">Тест</span></button>
 </div>`;
 }
 const SEARCH_HINT = 'Страна, столица, язык, домен или код';
